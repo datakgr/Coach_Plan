@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoachPlan Pro v7 — Hệ Thống Lên Giáo Án Chỉnh Tư Thế, Chiều Cao & Kháng Lực</title>
+  <title>CoachPlan Pro v8 — Hệ Thống Lên Giáo Án Chỉnh Tư Thế, Chiều Cao & Kháng Lực (Ảnh Thật Free Exercise DB)</title>
   <meta name="theme-color" content="#059669" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -296,6 +296,32 @@
       padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.92); color: var(--text-muted);
     }
     .thumb-tag.gif { background: var(--emerald); color: #fff; }
+    .thumb-tag.real { background: var(--blue); color: #fff; }
+
+    /* 2-Frame Real Photo Animator (Free Exercise DB) */
+    .anim-2f { position: relative; width: 100%; height: 100%; background: #f8fafc; overflow: hidden; }
+    .anim-2f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.25s ease; }
+    .anim-2f .f2 { opacity: 0; animation: fedbSwap 2.2s steps(1, end) infinite; }
+    .anim-2f.paused .f2 { animation-play-state: paused; }
+    .anim-2f.show-f1 .f2 { animation: none !important; opacity: 0 !important; }
+    .anim-2f.show-f2 .f2 { animation: none !important; opacity: 1 !important; }
+    @keyframes fedbSwap { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
+
+    /* Free Exercise DB Status Strip */
+    .fedb-strip {
+      max-width: 1340px; margin: 0 auto; padding: 6px 16px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: #f8fafc; border-top: 1px solid var(--border); font-size: 11px;
+    }
+    .fedb-list-item {
+      display: flex; align-items: center; gap: 10px; padding: 8px;
+      border: 1px solid var(--border); border-radius: 10px; background: var(--bg);
+    }
+    .fedb-mini-img {
+      width: 58px; height: 46px; border-radius: 8px; overflow: hidden;
+      border: 1px solid var(--border); flex-shrink: 0; background: #fff;
+    }
+    .fedb-mini-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .ex-content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
     .ex-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .ex-name { font-size: 13px; font-weight: 800; color: var(--text); }
@@ -385,8 +411,9 @@
           </div>
           <div>
             <div class="brand-title">
-              CoachPlan <span style="color:var(--emerald)">Pro v7</span>
-              <span class="badge b-emerald">100% Offline-First</span>
+              CoachPlan <span style="color:var(--emerald)">Pro v8</span>
+              <span class="badge b-emerald">Offline-First</span>
+              <span class="badge b-blue">Ảnh Thật 2 Tư Thế</span>
             </div>
             <div class="brand-sub">Hệ Thống Lên Giáo Án Chỉnh Tư Thế, Chiều Cao & Kháng Lực</div>
           </div>
@@ -407,6 +434,20 @@
         <button type="button" class="btn btn-emerald" onclick="openInstallModal()">
           <span>📲</span><span>Cài App ĐT</span>
         </button>
+      </div>
+      <!-- Free Exercise DB Status & Display Mode Strip -->
+      <div class="fedb-strip">
+        <div id="fedb-status-text" style="font-weight:700;color:var(--text-muted);">
+          ⏳ Đang kiểm tra kho ảnh thật Free Exercise DB (870+ bài)...
+        </div>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <button type="button" id="btn-media-mode" class="btn btn-blue-soft btn-sm" onclick="toggleMediaMode()">
+            🖼️ Chế độ: Ảnh thật 2 tư thế
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="syncFreeExerciseDB(true)">
+            🔄 Đồng bộ ảnh
+          </button>
+        </div>
       </div>
     </header>
 
@@ -637,49 +678,50 @@
               <p style="font-size:12px;color:var(--text-soft);margin-top:2px;">Lưu cục bộ 100% offline • Hỗ trợ dán link GIF từ FitFocus (ffocus.me/workouts) và Xuất/Nhập JSON, CSV.</p>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn btn-blue btn-sm" onclick="openFedbImportModal()">🌐 Nhập bài từ Free Exercise DB</button>
               <a href="https://www.ffocus.me/workouts" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="text-decoration:none;">🔗 Mở FitFocus lấy GIF</a>
               <button type="button" class="btn btn-emerald btn-sm" onclick="openModal('new-ex-modal')">+ Thêm bài tập mới</button>
             </div>
           </div>
 
           <div class="filter-grid">
-            <input id="db-q" type="text" class="input" placeholder="Tìm tên bài Việt/Anh, nhóm cơ..." oninput="renderDatabase()" />
+            <input id="db-q" type="text" class="input" placeholder="Tìm tên bài, nhóm cơ..." oninput="renderDatabase()" />
             <select id="db-cat" class="select" onchange="renderDatabase()">
               <option value="all">Tất cả 3 Dạng</option>
-              <option value="height">📏 Dạng 1: Chiều cao</option>
-              <option value="posture">🧍 Dạng 2: Chỉnh tư thế</option>
-              <option value="resistance">🔥 Dạng 3: Kháng lực</option>
+              <option value="height">Dạng 1: Chiều cao</option>
+              <option value="posture">Dạng 2: Chỉnh tư thế</option>
+              <option value="resistance">Dạng 3: Kháng lực</option>
             </select>
             <select id="db-issue" class="select" onchange="renderDatabase()">
-              <option value="all">Tất cả Vấn đề</option>
-              <option value="chieu_cao">Phát triển chiều cao</option>
+              <option value="all">Mọi vấn đề</option>
+              <option value="chieu_cao">Chiều cao</option>
               <option value="co_rua">Cổ rùa</option>
               <option value="gu_lung">Gù lưng</option>
               <option value="vong_lung">Võng lưng</option>
               <option value="chum_goi">Chụm gối</option>
-              <option value="chan_bet">Chân bẹt / Cổ chân</option>
-              <option value="giam_can">Kháng lực / Giảm cân</option>
+              <option value="chan_bet">Chân bẹt</option>
+              <option value="giam_can">Giảm cân</option>
             </select>
             <select id="db-level" class="select" onchange="renderDatabase()">
-              <option value="all">Tất cả Cấp độ</option>
-              <option value="basic">🟢 Cơ bản</option>
-              <option value="intermediate">🔵 Trung cấp</option>
-              <option value="advanced">🟣 Nâng cao</option>
+              <option value="all">Mọi cấp độ</option>
+              <option value="basic">Cơ bản</option>
+              <option value="intermediate">Trung cấp</option>
+              <option value="advanced">Nâng cao</option>
             </select>
             <select id="db-block" class="select" onchange="renderDatabase()">
-              <option value="all">Tất cả 5 Block</option>
-              <option value="1">Block 1: Khởi động</option>
-              <option value="2">Block 2: Chỉnh trục</option>
-              <option value="3">Block 3: Bùng nổ</option>
-              <option value="4">Block 4: Kháng lực</option>
-              <option value="5">Block 5: Giải nén</option>
+              <option value="all">Mọi Block</option>
+              <option value="1">Block 1</option>
+              <option value="2">Block 2</option>
+              <option value="3">Block 3</option>
+              <option value="4">Block 4</option>
+              <option value="5">Block 5</option>
             </select>
             <select id="db-age" class="select" onchange="renderDatabase()">
               <option value="all">Mọi độ tuổi</option>
-              <option value="kids">Kids (6–12t)</option>
-              <option value="teen">Teen (13–17t)</option>
-              <option value="adult">Người lớn (18–45)</option>
-              <option value="senior">Trung niên (46+)</option>
+              <option value="kids">Kids (6–12)</option>
+              <option value="teen">Teen (13–17)</option>
+              <option value="adult">Người lớn</option>
+              <option value="senior">Trung niên</option>
             </select>
           </div>
 
@@ -687,54 +729,55 @@
             <span id="db-summary" style="font-size:12px;font-weight:700;color:var(--text-muted);">Hiển thị 150 bài tập</span>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
               <button type="button" class="btn btn-outline btn-sm" onclick="downloadExercisesJSON()">⬇️ Xuất JSON</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="downloadExercisesCSV()">📊 Xuất CSV</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="downloadExercisesCSV()">⬇️ Xuất CSV</button>
               <label class="btn btn-blue-soft btn-sm" style="cursor:pointer;">
-                ⬆️ Nhập JSON / CSV
+                ⬆️ Nhập JSON/CSV
                 <input type="file" accept=".json,.csv" class="hidden" onchange="importExercisesFile(event)" />
               </label>
-              <button type="button" class="btn btn-rose-soft btn-sm" onclick="resetDefaultDatabase()">🔄 Khôi phục gốc</button>
+              <button type="button" class="btn btn-rose-soft btn-sm" onclick="resetDefaultDatabase()">↺ Khôi phục gốc</button>
             </div>
           </div>
+
+          <div id="db-grid" class="cards-grid-3"></div>
         </div>
-        <div id="db-grid" class="cards-grid-3"></div>
       </section>
 
       <!-- ==================== TAB 3: KHÁCH HÀNG ==================== -->
       <section id="tab-clients" class="hidden">
-        <div class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
-          <div>
-            <h2 class="sec-title">Quản lý Hồ sơ Khách Hàng (Offline localStorage)</h2>
-            <p style="font-size:12px;color:var(--text-soft);margin-top:2px;">Theo dõi tiến độ buổi tập, tải file giáo án offline cho điện thoại hoặc sao lưu toàn bộ sang thiết bị khác.</p>
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <h2 class="sec-title">Quản Lý Hồ Sơ & Giáo Án Khách Hàng</h2>
+              <p style="font-size:12px;color:var(--text-soft);margin-top:2px;">Lưu cục bộ trên thiết bị, nhân bản nhanh cho học viên mới hoặc xuất tệp Offline gửi qua Zalo.</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <button type="button" class="btn btn-outline btn-sm" onclick="exportAllDataJSON()">⬇️ Sao lưu toàn bộ (.JSON)</button>
+              <label class="btn btn-blue-soft btn-sm" style="cursor:pointer;">
+                ⬆️ Khôi phục / Nhập File
+                <input type="file" accept=".json,.html,.htm" class="hidden" onchange="importClientPlanFile(event)" />
+              </label>
+            </div>
           </div>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <label class="btn btn-blue-soft btn-sm" style="cursor:pointer;">
-              📥 Khôi phục / Nhập (.JSON / .HTML)
-              <input type="file" accept=".json,.html,.htm" class="hidden" onchange="importClientPlanFile(event)" />
-            </label>
-            <button type="button" class="btn btn-outline btn-sm" onclick="exportAllDataJSON()">⬇️ Sao lưu toàn bộ (.JSON)</button>
-          </div>
+          <div id="clients-grid" class="cards-grid-2"></div>
         </div>
-        <div id="clients-grid" class="cards-grid-2"></div>
       </section>
     </main>
   </div>
 
   <!-- ==================== MODALS ==================== -->
+
   <!-- Swap / Add Exercise Modal -->
   <div id="swap-modal" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:660px;">
+    <div class="modal-box" style="max-width:640px;">
       <div class="modal-head">
-        <div>
-          <h3 id="swap-title" style="font-size:15px;font-weight:800;">Đổi / Thêm bài tập</h3>
-          <div style="font-size:11px;color:var(--text-soft);">Lọc theo mục tiêu & cấp độ phù hợp</div>
-        </div>
+        <h3 id="swap-title" style="font-size:15px;font-weight:800;">Chọn bài tập</h3>
         <button type="button" onclick="closeModal('swap-modal')" style="font-size:18px;font-weight:700;color:var(--text-soft);">✕</button>
       </div>
       <div class="modal-body">
         <div class="grid-3">
-          <input id="sw-q" type="text" class="input" placeholder="Tìm tên bài, nhóm cơ..." oninput="renderSwapList()" />
+          <input id="sw-q" type="text" class="input" placeholder="Tìm nhanh bài tập..." oninput="renderSwapList()" />
           <select id="sw-issue" class="select" onchange="renderSwapList()">
-            <option value="all">Tất cả mục tiêu</option>
+            <option value="all">Mọi mục tiêu</option>
             <option value="chieu_cao">Chiều cao</option>
             <option value="co_rua">Cổ rùa</option>
             <option value="gu_lung">Gù lưng</option>
@@ -744,10 +787,10 @@
             <option value="giam_can">Kháng lực / Giảm cân</option>
           </select>
           <select id="sw-level" class="select" onchange="renderSwapList()">
-            <option value="all">Tất cả cấp độ</option>
-            <option value="basic">🟢 Cơ bản</option>
-            <option value="intermediate">🔵 Trung cấp</option>
-            <option value="advanced">🟣 Nâng cao</option>
+            <option value="all">Mọi cấp độ</option>
+            <option value="basic">Cơ bản</option>
+            <option value="intermediate">Trung cấp</option>
+            <option value="advanced">Nâng cao</option>
           </select>
         </div>
         <div id="swap-list" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;"></div>
@@ -755,9 +798,9 @@
     </div>
   </div>
 
-  <!-- Preview & GIF Modal -->
+  <!-- Preview & GIF / Free Exercise DB Picker Modal -->
   <div id="preview-modal" class="modal-backdrop hidden">
-    <div class="modal-box">
+    <div class="modal-box" style="max-width:640px;">
       <div class="modal-head">
         <div>
           <div id="pm-badges" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;"></div>
@@ -766,21 +809,118 @@
         <button type="button" onclick="closeModal('preview-modal')" style="font-size:18px;font-weight:700;color:var(--text-soft);">✕</button>
       </div>
       <div class="modal-body">
-        <div id="pm-media" style="height:170px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;"></div>
+        <div id="pm-media" style="height:210px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;"></div>
+        <div id="pm-anim-controls" class="hidden" style="display:flex;justify-content:center;gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="setPreviewFrame('auto')">▶ Tự động 2 tư thế</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="setPreviewFrame('f1')">1️⃣ Tư thế bắt đầu</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="setPreviewFrame('f2')">2️⃣ Tư thế kết thúc</button>
+        </div>
         <div class="box-soft" style="font-size:12px;">
           <div><strong>🎯 Cơ chính:</strong> <span id="pm-primary"></span></div>
           <div style="margin-top:4px;"><strong>💡 Kỹ thuật:</strong> <span id="pm-cue"></span></div>
         </div>
         <div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-            <label class="field-label" style="margin:0;">Dán link ảnh GIF từ FitFocus (ffocus.me/workouts):</label>
+            <label class="field-label" style="margin:0;">1. Dán link ảnh GIF (FitFocus hoặc ./gifs/ten-bai.gif):</label>
             <button type="button" id="pm-ff-btn" style="font-size:11px;font-weight:700;color:var(--blue);">🔍 Tìm trên FitFocus →</button>
           </div>
           <div style="display:flex;gap:6px;">
-            <input id="pm-gif" type="url" class="input" placeholder="https://..." />
+            <input id="pm-gif" type="text" class="input" placeholder="https://... hoặc ./gifs/squat.gif" />
             <button type="button" class="btn btn-emerald btn-sm" onclick="savePreviewGif()">Lưu GIF</button>
           </div>
         </div>
+        <div class="box-soft">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:800;color:var(--blue);">2. Chọn ảnh thật từ 870+ bài Free Exercise DB:</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearPreviewFedb()">Dùng SVG gốc</button>
+          </div>
+          <input id="pm-fedb-q" type="text" class="input" placeholder="Nhập tên tiếng Anh (VD: Squat, Plank, Pushup, Pullup, Lunge...)" oninput="renderPreviewFedbSearch()" />
+          <div id="pm-fedb-results" style="display:flex;flex-direction:column;gap:6px;max-height:190px;overflow-y:auto;margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import New Exercise from Free Exercise DB Modal -->
+  <div id="fedb-import-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:700px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:15px;font-weight:800;">🌐 Nhập bài tập mới từ Free Exercise DB (870+ bài có ảnh thật)</h3>
+          <div style="font-size:11px;color:var(--text-soft);">Chọn phân loại trước rồi bấm "+ Thêm vào Kho" ở bài bạn muốn</div>
+        </div>
+        <button type="button" onclick="closeModal('fedb-import-modal')" style="font-size:18px;font-weight:700;color:var(--text-soft);">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="box-soft grid-3">
+          <div>
+            <label class="field-label">Dạng bài</label>
+            <select id="fi-cat" class="select">
+              <option value="resistance">Dạng 3: Kháng lực</option>
+              <option value="height">Dạng 1: Chiều cao</option>
+              <option value="posture">Dạng 2: Chỉnh tư thế</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Vấn đề / Mục tiêu</label>
+            <select id="fi-issue" class="select">
+              <option value="giam_can">Kháng lực / Giảm cân</option>
+              <option value="chieu_cao">Phát triển chiều cao</option>
+              <option value="co_rua">Cổ rùa</option>
+              <option value="gu_lung">Gù lưng</option>
+              <option value="vong_lung">Võng lưng</option>
+              <option value="chum_goi">Chụm gối</option>
+              <option value="chan_bet">Chân bẹt</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Block & Cấp độ</label>
+            <div style="display:flex;gap:4px;">
+              <select id="fi-block" class="select">
+                <option value="4">Block 4</option>
+                <option value="1">Block 1</option>
+                <option value="2">Block 2</option>
+                <option value="3">Block 3</option>
+                <option value="5">Block 5</option>
+              </select>
+              <select id="fi-level" class="select">
+                <option value="intermediate">Trung cấp</option>
+                <option value="basic">Cơ bản</option>
+                <option value="advanced">Nâng cao</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <input id="fi-q" type="text" class="input" placeholder="Tìm trong 870+ bài tiếng Anh (VD: Squat, Row, Press, Curl, Plank, Bridge...)" oninput="renderFedbImportList()" />
+        <div id="fi-list" style="display:flex;flex-direction:column;gap:8px;max-height:48vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Export Progress Modal -->
+  <div id="offline-export-modal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 style="font-size:15px;font-weight:800;">📱 Xuất File Giáo Án Offline Cho Điện Thoại</h3>
+        <button type="button" onclick="closeModal('offline-export-modal')" style="font-size:18px;font-weight:700;color:var(--text-soft);">✕</button>
+      </div>
+      <div class="modal-body" style="font-size:12px;">
+        <p style="color:var(--text-muted);">Chọn chế độ đóng gói file <strong>.HTML</strong> gửi qua Zalo cho học viên:</p>
+        <label class="box-soft" style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;background:var(--blue-soft);border-color:var(--blue-border);">
+          <input id="exp-embed-b64" type="checkbox" checked style="margin-top:3px;" />
+          <div>
+            <div style="font-weight:800;color:#1e3a8a;">🖼️ Nhúng ảnh thật vào file Offline (Base64 nén nhẹ)</div>
+            <div style="font-size:11px;color:#1e40af;margin-top:2px;">Học viên mở file trên điện thoại xem được ảnh thật chuyển động 2 tư thế kể cả khi tắt 4G/Wi-Fi.</div>
+          </div>
+        </label>
+        <div id="exp-progress-wrap" class="hidden box-soft">
+          <div id="exp-progress-text" style="font-weight:700;color:var(--emerald);margin-bottom:4px;">Đang nén ảnh thật...</div>
+          <div class="progress-track" style="margin-top:0;"><div id="exp-progress-bar" class="progress-fill" style="width:0%;background:var(--emerald);"></div></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline" onclick="closeModal('offline-export-modal')">Hủy</button>
+        <button type="button" id="btn-run-offline-exp" class="btn btn-indigo" onclick="executeOfflineExport()">⬇️ Tạo & Tải File Offline</button>
       </div>
     </div>
   </div>
@@ -936,7 +1076,9 @@
 
   <script>
     // ==================== 1. CONSTANTS & METADATA ====================
-    const STORE = { EX: 'cp_v7_ex', CLI: 'cp_v7_cli', DRAFT: 'cp_v7_draft' };
+    const STORE = { EX: 'cp_v8_ex', CLI: 'cp_v8_cli', DRAFT: 'cp_v8_draft', FEDB: 'coachplan_fedb_v8', MODE: 'cp_v8_media_mode' };
+    const FEDB_JSON_URL = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';
+    const FEDB_IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
     const POSTURE_KEYS = ['co_rua', 'gu_lung', 'vong_lung', 'chum_goi', 'chan_bet'];
     const ISSUE_LABELS = {
       chieu_cao: 'Chiều cao', co_rua: 'Cổ rùa', gu_lung: 'Gù lưng',
@@ -1154,6 +1296,47 @@
     let swapCtx = { blockNum: 4, replaceIdx: null };
     let previewExId = null;
     let deferredInstallPrompt = null;
+    let fedbCache = [];
+    let mediaMode = 'real'; // 'real' | 'svg'
+    let pendingOfflinePlan = null;
+
+    // Exact alias dictionary for high-accuracy Free Exercise DB auto-matching
+    const FEDB_ALIASES = {
+      'jump rope': 'Rope Jumping', 'vertical reach jump': 'Freehand Jump Squat', 'mini squat jumps': 'Freehand Jump Squat',
+      'squat jumps': 'Freehand Jump Squat', 'low box jumps': 'Front Box Jump', 'high box jumps': 'Front Box Jump',
+      'depth jumps': 'Depth Jump Leap', 'standing broad jump': 'Standing Long Jump', 'tuck jumps': 'Knee Tuck Jump',
+      'split squat jumps': 'Split Jump', 'dead hang': 'Pullups', 'active dead hang': 'Pullups',
+      'hanging knee raises': 'Hanging Leg Raise', 'hanging leg raises': 'Hanging Leg Raise', 'cobra stretch': 'Cobra',
+      'cat-cow': 'Cat Stretch', 'swimming reach': 'Superman', 'prone cobra': 'Superman', 'prone y-raise': 'Superman',
+      'prone y-t-w': 'Superman', 'supine chin tucks': 'Chin To Chest Stretch', 'wall chin tucks': 'Chin To Chest Stretch',
+      'scm stretch': 'Side Neck Stretch', 'scalene stretch': 'Side Neck Stretch', 'doorway chest stretch': 'Dynamic Chest Stretch',
+      'face pulls': 'Face Pull', 'neutral-neck face pull': 'Face Pull', 'band pull-aparts': 'Band Pull Apart',
+      'scapular push-ups': 'Pushups', 'inverted rows': 'Inverted Row', 'pelvic tilt': 'Pelvic Tilt Into Bridge',
+      'hip flexor stretch': 'Kneeling Hip Flexor', 'glute bridge': 'Butt Lift (Bridge)', 'single-leg glute bridge': 'Single Leg Glute Bridge',
+      'rkc plank': 'Plank', 'body saw plank': 'Plank', 'shoulder-tap plank': 'Plank', 'barbell hip thrust': 'Barbell Hip Thrust',
+      'clamshells': 'Hip Circles (prone)', 'side hip abduction': 'Side Leg Raises', 'monster walks': 'Monster Walk',
+      'butterfly stretch': 'Groin and Back Stretch', 'controlled step-ups': 'Step-up with Knee Raise',
+      'side plank abduction': 'Side Bridge', 'bulgarian split squat': 'Single Leg Squat', 'ball-squeeze calf raise': 'Standing Calf Raises',
+      'single-leg calf raise': 'Standing Calf Raises', 'deficit calf raise': 'Standing Calf Raises',
+      'incline push-ups': 'Incline Push-Up', 'bodyweight squat': 'Bodyweight Squat', 'lat pulldown': 'Wide-Grip Lat Pulldown',
+      'seated cable row': 'Seated Cable Rows', 'machine chest press': 'Machine Bench Press', 'seated db press': 'Dumbbell Shoulder Press',
+      'leg press': 'Leg Press', 'lying leg curl': 'Lying Leg Curls', 'leg extension': 'Leg Extensions',
+      'plank': 'Plank', 'mountain climbers': 'Mountain Climbers', 'triceps pushdown': 'Triceps Pushdown',
+      'db bicep curl': 'Dumbbell Bicep Curl', 'lateral raise': 'Side Lateral Raise', 'jumping jacks': 'Jumping Jacks',
+      'dumbbell rdl': 'Romanian Deadlift With Dumbbells', 'incline db press': 'Incline Dumbbell Press',
+      'flat db press': 'Dumbbell Bench Press', 'single-arm db row': 'One-Arm Dumbbell Row',
+      'straight-arm pulldown': 'Straight-Arm Pulldown', 'goblet squat': 'Goblet Squat', 'barbell rdl': 'Romanian Deadlift',
+      'walking lunges': 'Dumbbell Lunges', 'barbell ohp': 'Standing Military Press', 'cable crossover': 'Cable Crossover',
+      'assisted pull-ups': 'Band Assisted Pull-Up', 'push-ups': 'Pushups', 'kettlebell swing': 'One-Arm Kettlebell Swings',
+      'no-pushup burpees': 'Burpee', 'full burpees': 'Burpee', 'farmer walk': "Farmer's Walk",
+      'bicycle crunches': 'Air Bike', 'lying leg raises': 'Flat Bench Lying Leg Raise', 'med ball slams': 'Overhead Slam',
+      'barbell bench press': 'Barbell Bench Press - Medium Grip', 'barbell back squat': 'Barbell Full Squat',
+      'barbell row': 'Bent Over Barbell Row', 'strict pull-ups': 'Pullups', 'chin-ups': 'Chin-Up',
+      'bodyweight dips': 'Dips - Triceps Version', 'deadlift': 'Barbell Deadlift', 'front squat': 'Front Barbell Squat',
+      'plyo push-ups': 'Plyo Push-up', 'american kb swing': 'One-Arm Kettlebell Swings',
+      'db thrusters': 'Dumbbell Squat To A Bench', 'toes-to-bar': 'Hanging Leg Raise', 'renegade row': 'Alternating Renegade Row',
+      'battle ropes': 'Battling Ropes', 'high knees sprint': 'High Knees', 'mini hurdle hops': 'Hurdle Hops'
+    };
 
     function loadStorage() {
       try {
@@ -1169,6 +1352,17 @@
       } catch (e) { savedClients = []; }
 
       try {
+        const rf = localStorage.getItem(STORE.FEDB);
+        if (rf) fedbCache = JSON.parse(rf);
+        if (!Array.isArray(fedbCache)) fedbCache = [];
+      } catch (e) { fedbCache = []; }
+
+      try {
+        const mm = localStorage.getItem(STORE.MODE);
+        if (mm === 'real' || mm === 'svg') mediaMode = mm;
+      } catch (e) {}
+
+      try {
         const rd = localStorage.getItem(STORE.DRAFT);
         if (rd) {
           const parsed = JSON.parse(rd);
@@ -1177,6 +1371,128 @@
       } catch (e) {}
 
       if (!plan) plan = createPreset('minh15');
+    }
+
+    // ==================== FREE EXERCISE DB AUTO-SYNC & AUTO-MATCH ====================
+    function normalizeText(s) {
+      return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+
+    function findBestFedbMatch(ex) {
+      if (!fedbCache.length) return null;
+      const en = (ex.enName || ex.name || '').toLowerCase().trim();
+      const alias = FEDB_ALIASES[en];
+
+      if (alias) {
+        const exactAlias = fedbCache.find(f => f.name.toLowerCase() === alias.toLowerCase());
+        if (exactAlias && exactAlias.images && exactAlias.images.length) return exactAlias;
+      }
+      const exactEn = fedbCache.find(f => f.name.toLowerCase() === en);
+      if (exactEn && exactEn.images && exactEn.images.length) return exactEn;
+
+      const tokens = normalizeText(alias || en).split(' ').filter(w => w.length > 2);
+      if (!tokens.length) return null;
+
+      let best = null, bestScore = 0;
+      for (const f of fedbCache) {
+        if (!f.images || !f.images.length) continue;
+        const fTokens = normalizeText(f.name).split(' ').filter(w => w.length > 2);
+        let hits = 0;
+        for (const t of tokens) {
+          if (fTokens.some(ft => ft === t || ft.startsWith(t) || t.startsWith(ft))) hits++;
+        }
+        const score = hits / Math.max(tokens.length, fTokens.length);
+        if (hits >= 1 && score > bestScore) { bestScore = score; best = f; }
+      }
+      return bestScore >= 0.48 ? best : null;
+    }
+
+    function applyFedbMatchesToAll() {
+      if (!fedbCache.length) return;
+      let matchedCount = 0;
+      exercisesDB.forEach(ex => {
+        if (ex.fedbManual && ex.fedbImages && ex.fedbImages.length) { matchedCount++; return; }
+        const m = findBestFedbMatch(ex);
+        if (m && m.images && m.images.length) {
+          ex.fedbImages = m.images.slice(0, 2).map(p => FEDB_IMG_BASE + p);
+          ex.fedbName = m.name;
+          matchedCount++;
+        }
+      });
+      // Propagate matched images into current active plan sessions
+      if (plan && plan.sessions) {
+        const mapById = Object.fromEntries(exercisesDB.map(e => [e.id, e]));
+        plan.sessions.forEach(s => [1,2,3,4,5].forEach(b => (s.blocks[b] || []).forEach(it => {
+          const ref = mapById[it.id];
+          if (ref && ref.fedbImages && ref.fedbImages.length) {
+            it.fedbImages = ref.fedbImages;
+            it.fedbName = ref.fedbName;
+          }
+        })));
+      }
+      saveExStorage();
+      saveDraft();
+      updateFedbStatusUI(matchedCount);
+    }
+
+    function updateFedbStatusUI(matchedOverride = null) {
+      const matched = matchedOverride !== null
+        ? matchedOverride
+        : exercisesDB.filter(e => e.fedbImages && e.fedbImages.length).length;
+      const el = document.getElementById('fedb-status-text');
+      if (el) {
+        if (fedbCache.length) {
+          el.innerHTML = `<span style="color:var(--emerald);">🟢 Ảnh thật Free Exercise DB:</span> Đã nối <strong>${matched}/${exercisesDB.length}</strong> bài (${fedbCache.length} bài nguồn sẵn sàng)`;
+        } else {
+          el.innerHTML = `<span style="color:var(--amber);">🟡 Chế độ Offline (SVG Giải phẫu):</span> Chưa đồng bộ Free Exercise DB`;
+        }
+      }
+      const btn = document.getElementById('btn-media-mode');
+      if (btn) {
+        btn.textContent = mediaMode === 'real' ? '🖼️ Chế độ: Ảnh thật 2 tư thế' : '🎨 Chế độ: SVG Giải phẫu';
+      }
+    }
+
+    async function syncFreeExerciseDB(forceFetch = false) {
+      if (!forceFetch && fedbCache.length > 100) {
+        applyFedbMatchesToAll();
+        renderActiveSession();
+        if (!document.getElementById('tab-database').classList.contains('hidden')) renderDatabase();
+        return;
+      }
+      const st = document.getElementById('fedb-status-text');
+      if (st) st.textContent = '⏳ Đang tải kho 870+ bài Free Exercise DB từ GitHub...';
+      try {
+        const res = await fetch(FEDB_JSON_URL);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        fedbCache = raw.map(x => ({
+          id: x.id,
+          name: x.name,
+          images: Array.isArray(x.images) ? x.images.slice(0, 2) : [],
+          primaryMuscles: Array.isArray(x.primaryMuscles) ? x.primaryMuscles.join(', ') : '',
+          equipment: x.equipment || 'body only',
+          level: x.level || 'beginner'
+        }));
+        try { localStorage.setItem(STORE.FEDB, JSON.stringify(fedbCache)); } catch (e) {}
+        applyFedbMatchesToAll();
+        renderActiveSession();
+        if (!document.getElementById('tab-database').classList.contains('hidden')) renderDatabase();
+        if (forceFetch) toast(`Đã đồng bộ ${fedbCache.length} bài ảnh thật từ Free Exercise DB!`, '#059669');
+      } catch (err) {
+        console.warn('FEDB fetch failed:', err);
+        updateFedbStatusUI();
+        if (forceFetch) toast('Không thể tải Free Exercise DB (đang offline). App dùng SVG nội tuyến.', '#d97706');
+      }
+    }
+
+    function toggleMediaMode() {
+      mediaMode = mediaMode === 'real' ? 'svg' : 'real';
+      try { localStorage.setItem(STORE.MODE, mediaMode); } catch (e) {}
+      updateFedbStatusUI();
+      renderActiveSession();
+      if (!document.getElementById('tab-database').classList.contains('hidden')) renderDatabase();
+      toast(mediaMode === 'real' ? 'Đã bật chế độ Ảnh thật 2 tư thế!' : 'Đã chuyển sang chế độ SVG Giải phẫu!', '#2563eb');
     }
 
     function saveDraft() { try { localStorage.setItem(STORE.DRAFT, JSON.stringify(plan)); } catch (e) {} }
@@ -1426,13 +1742,25 @@
 
     function renderThumb(ex) {
       if (ex.gifUrl) {
-        return `<div class="ex-thumb" onclick="openPreviewModal('${ex.id}')" title="Xem & gắn GIF FitFocus">
+        return `<div class="ex-thumb" onclick="openPreviewModal('${ex.id}')" title="Xem & đổi ảnh minh họa">
           <img src="${esc(ex.gifUrl)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
           <div style="display:none;width:100%;height:100%;">${getSvg(ex.svgType)}</div>
           <span class="thumb-tag gif">GIF</span>
         </div>`;
       }
-      return `<div class="ex-thumb" onclick="openPreviewModal('${ex.id}')" title="Xem & gắn GIF FitFocus">
+      if (mediaMode === 'real' && ex.fedbImages && ex.fedbImages.length) {
+        const f1 = ex.fedbImages[0];
+        const f2 = ex.fedbImages[1] || ex.fedbImages[0];
+        return `<div class="ex-thumb" onclick="openPreviewModal('${ex.id}')" title="Ảnh thật 2 tư thế (Bấm để phóng to / đổi ảnh)">
+          <div class="anim-2f">
+            <img class="f1" src="${esc(f1)}" alt="" loading="lazy" onerror="this.parentElement.style.display='none';this.parentElement.nextElementSibling.style.display='block';" />
+            <img class="f2" src="${esc(f2)}" alt="" loading="lazy" onerror="this.style.display='none';" />
+          </div>
+          <div style="display:none;width:100%;height:100%;">${getSvg(ex.svgType)}</div>
+          <span class="thumb-tag real">ẢNH THẬT</span>
+        </div>`;
+      }
+      return `<div class="ex-thumb" onclick="openPreviewModal('${ex.id}')" title="Xem & gắn ảnh thật / GIF">
         ${getSvg(ex.svgType)}<span class="thumb-tag">SVG</span>
       </div>`;
     }
@@ -1676,28 +2004,167 @@
     function openPreviewModal(id) {
       const ex = exercisesDB.find(x => x.id === id); if (!ex) return;
       previewExId = id;
-      document.getElementById('pm-badges').innerHTML = `<span class="badge ${LEVEL_META[ex.level].badge}">${LEVEL_META[ex.level].label}</span><span class="badge b-slate">Block ${ex.block}</span>`;
+      document.getElementById('pm-badges').innerHTML = `<span class="badge ${LEVEL_META[ex.level].badge}">${LEVEL_META[ex.level].label}</span><span class="badge b-slate">Block ${ex.block}</span>${ex.fedbName ? `<span class="badge b-blue">FEDB: ${esc(ex.fedbName)}</span>` : ''}`;
       document.getElementById('pm-title').textContent = ex.name;
       document.getElementById('pm-primary').textContent = ex.primaryMuscles + (ex.secondaryMuscles ? ` (Phụ: ${ex.secondaryMuscles})` : '');
       document.getElementById('pm-cue').textContent = ex.cue || '';
       document.getElementById('pm-gif').value = ex.gifUrl || '';
+      document.getElementById('pm-fedb-q').value = ex.enName || '';
       document.getElementById('pm-ff-btn').onclick = () => { copyText(ex.enName || ex.name); toast(`Đã copy "${ex.enName || ex.name}"!`, '#2563eb'); window.open('https://www.ffocus.me/workouts', '_blank', 'noopener,noreferrer'); };
-      document.getElementById('pm-media').innerHTML = ex.gifUrl
-        ? `<img src="${esc(ex.gifUrl)}" style="max-height:100%;max-width:100%;object-fit:contain;" />`
-        : `<div style="width:170px;height:130px;">${getSvg(ex.svgType)}</div>`;
+
+      const ctrl = document.getElementById('pm-anim-controls');
+      if (ex.gifUrl) {
+        ctrl.classList.add('hidden');
+        document.getElementById('pm-media').innerHTML = `<img src="${esc(ex.gifUrl)}" style="max-height:100%;max-width:100%;object-fit:contain;" />`;
+      } else if (ex.fedbImages && ex.fedbImages.length) {
+        ctrl.classList.remove('hidden');
+        const f1 = ex.fedbImages[0], f2 = ex.fedbImages[1] || ex.fedbImages[0];
+        document.getElementById('pm-media').innerHTML = `<div id="pm-anim-box" class="anim-2f" style="width:280px;height:195px;border-radius:10px;">
+          <img class="f1" src="${esc(f1)}" style="object-fit:contain;background:#fff;" />
+          <img class="f2" src="${esc(f2)}" style="object-fit:contain;background:#fff;" />
+        </div>`;
+      } else {
+        ctrl.classList.add('hidden');
+        document.getElementById('pm-media').innerHTML = `<div style="width:180px;height:135px;">${getSvg(ex.svgType)}</div>`;
+      }
+      renderPreviewFedbSearch();
       openModal('preview-modal');
     }
-    function savePreviewGif() {
-      const url = document.getElementById('pm-gif').value.trim();
-      const ex = exercisesDB.find(x => x.id === previewExId);
-      if (ex) {
-        ex.gifUrl = url; saveExStorage();
-        plan.sessions.forEach(s => [1,2,3,4,5].forEach(b => (s.blocks[b] || []).forEach(it => { if (it.id === previewExId) it.gifUrl = url; })));
-        renderActiveSession();
-        if (!document.getElementById('tab-database').classList.contains('hidden')) renderDatabase();
-        toast('Đã lưu link GIF!', '#059669');
+
+    function setPreviewFrame(mode) {
+      const box = document.getElementById('pm-anim-box');
+      if (!box) return;
+      box.classList.remove('show-f1', 'show-f2');
+      if (mode === 'f1') box.classList.add('show-f1');
+      if (mode === 'f2') box.classList.add('show-f2');
+    }
+
+    function renderPreviewFedbSearch() {
+      const wrap = document.getElementById('pm-fedb-results');
+      if (!fedbCache.length) {
+        wrap.innerHTML = '<div style="font-size:11px;color:var(--text-soft);padding:6px;">Chưa có dữ liệu Free Exercise DB. Bấm "🔄 Đồng bộ ảnh" trên thanh tiêu đề khi có mạng.</div>';
+        return;
       }
+      const q = (document.getElementById('pm-fedb-q').value || '').toLowerCase().trim();
+      const hits = fedbCache.filter(f => f.images && f.images.length && (!q || f.name.toLowerCase().includes(q) || f.primaryMuscles.toLowerCase().includes(q))).slice(0, 15);
+      if (!hits.length) {
+        wrap.innerHTML = '<div style="font-size:11px;color:var(--text-soft);padding:6px;">Không tìm thấy bài phù hợp. Thử từ khóa ngắn hơn (VD: Squat, Press, Pull, Plank).</div>';
+        return;
+      }
+      wrap.innerHTML = hits.map(f => `
+        <div class="fedb-list-item">
+          <div class="fedb-mini-img"><img src="${FEDB_IMG_BASE + f.images[0]}" loading="lazy" alt="" /></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(f.name)}</div>
+            <div style="font-size:10px;color:var(--text-soft);">🎯 ${esc(f.primaryMuscles)} • 🛠️ ${esc(f.equipment)}</div>
+          </div>
+          <button type="button" class="btn btn-blue btn-sm" onclick="assignFedbToPreview('${esc(f.id)}')">Chọn ảnh</button>
+        </div>`).join('');
+    }
+
+    function assignFedbToPreview(fedbId) {
+      const f = fedbCache.find(x => x.id === fedbId);
+      const ex = exercisesDB.find(x => x.id === previewExId);
+      if (!f || !ex) return;
+      ex.fedbImages = f.images.slice(0, 2).map(p => FEDB_IMG_BASE + p);
+      ex.fedbName = f.name;
+      ex.fedbManual = true;
+      ex.gifUrl = '';
+      saveExStorage();
+      plan.sessions.forEach(s => [1,2,3,4,5].forEach(b => (s.blocks[b] || []).forEach(it => {
+        if (it.id === previewExId) { it.fedbImages = ex.fedbImages; it.fedbName = ex.fedbName; it.gifUrl = ''; }
+      })));
+      saveDraft();
+      updateFedbStatusUI();
+      renderActiveSession();
+      if (!document.getElementById('tab-database').classList.contains('hidden')) renderDatabase();
+      openPreviewModal(previewExId);
+      toast(`Đã gán ảnh thật "${f.name}"!`, '#059669');
+    }
+
+    function clearPreviewFedb() {
+      const ex = exercisesDB.find(x => x.id === previewExId);
+      if (!ex) return;
+      ex.fedbImages = []; ex.fedbName = ''; ex.fedbManual = true; ex.gifUrl = '';
+      saveExStorage();
+      plan.sessions.forEach(s => [1,2,3,4,5].forEach(b => (s.blocks[b] || []).forEach(it => {
+        if (it.id === previewExId) { it.fedbImages = []; it.fedbName = ''; it.gifUrl = ''; }
+      })));
+      saveDraft();
+      updateFedbStatusUI();
+      renderActiveSession();
+      openPreviewModal(previewExId);
+      toast('Đã chuyển bài tập về hình vẽ SVG gốc.', '#2563eb');
+    }
+
+    // ==================== IMPORT NEW EXERCISE FROM FREE EXERCISE DB ====================
+    function openFedbImportModal() {
+      document.getElementById('fi-q').value = '';
+      renderFedbImportList();
+      openModal('fedb-import-modal');
+    }
+
+    function renderFedbImportList() {
+      const wrap = document.getElementById('fi-list');
+      if (!fedbCache.length) {
+        wrap.innerHTML = '<div class="box-soft" style="text-align:center;font-size:12px;">Chưa tải dữ liệu Free Exercise DB. Bấm nút <strong>🔄 Đồng bộ ảnh</strong> trên thanh tiêu đề trước nhé!</div>';
+        return;
+      }
+      const q = (document.getElementById('fi-q').value || '').toLowerCase().trim();
+      const hits = fedbCache.filter(f => f.images && f.images.length && (!q || f.name.toLowerCase().includes(q) || f.primaryMuscles.toLowerCase().includes(q))).slice(0, 30);
+      wrap.innerHTML = hits.map(f => `
+        <div class="fedb-list-item">
+          <div class="fedb-mini-img"><img src="${FEDB_IMG_BASE + f.images[0]}" loading="lazy" alt="" /></div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:800;">${esc(f.name)}</div>
+            <div style="font-size:11px;color:var(--text-soft);">🎯 ${esc(f.primaryMuscles || 'Toàn thân')} • 🛠️ ${esc(f.equipment)}</div>
+          </div>
+          <button type="button" class="btn btn-emerald btn-sm" onclick="importFromFedb('${esc(f.id)}')">+ Thêm vào Kho</button>
+        </div>`).join('');
+    }
+
+    function importFromFedb(fedbId) {
+      const f = fedbCache.find(x => x.id === fedbId);
+      if (!f) return;
+      const item = {
+        id: 'fedb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name: f.name,
+        enName: f.name,
+        category: document.getElementById('fi-cat').value,
+        issues: [document.getElementById('fi-issue').value],
+        level: document.getElementById('fi-level').value,
+        block: parseInt(document.getElementById('fi-block').value) || 4,
+        ageGroups: TA,
+        primaryMuscles: f.primaryMuscles || 'Toàn thân',
+        secondaryMuscles: '',
+        equipment: f.equipment || 'BDW',
+        defaultSets: 4, defaultReps: 15, unit: 'reps', restSec: 45,
+        cue: 'Giữ form chuẩn, kiểm soát nhịp thở theo 2 tư thế ảnh minh họa.',
+        svgType: 'stretch', gifUrl: '',
+        fedbImages: f.images.slice(0, 2).map(p => FEDB_IMG_BASE + p),
+        fedbName: f.name, fedbManual: true
+      };
+      exercisesDB.unshift(item);
+      saveExStorage();
+      updateFedbStatusUI();
+      renderDatabase();
+      toast(`Đã nhập "${f.name}" kèm ảnh thật vào Kho!`, '#059669');
+    }
+
+    function savePreviewGif() {
+      const ex = exercisesDB.find(x => x.id === previewExId);
+      if (!ex) return;
+      const url = (document.getElementById('pm-gif').value || '').trim();
+      ex.gifUrl = url;
+      saveExStorage();
+      plan.sessions.forEach(s => [1,2,3,4,5].forEach(b => (s.blocks[b] || []).forEach(it => {
+        if (it.id === previewExId) it.gifUrl = url;
+      })));
+      saveDraft();
+      renderActiveSession();
+      if (!document.getElementById('tab-database').classList.contains('hidden')) renderDatabase();
       closeModal('preview-modal');
+      toast(url ? 'Đã lưu link GIF minh họa!' : 'Đã xóa link GIF tùy chỉnh.', '#059669');
     }
 
     function renderDatabase() {
@@ -1859,12 +2326,31 @@
     function delClient(cid) { savedClients = savedClients.filter(x => x.clientId !== cid); saveCliStorage(); renderClients(); }
     function downloadOfflineForClient(cid) { const c = savedClients.find(x => x.clientId === cid); if (c) downloadOfflineMobileHTML(c); }
     function exportAllDataJSON() {
-      dlFile(JSON.stringify({ version: 'v7', clients: savedClients, exercises: exercisesDB }, null, 2), `CoachPlan_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
+      dlFile(JSON.stringify({ version: 'v8', clients: savedClients, exercises: exercisesDB }, null, 2), `CoachPlan_Backup_${new Date().toISOString().slice(0,10)}.json`, 'application/json');
       toast('Đã tải tệp sao lưu toàn bộ dữ liệu!', '#059669');
     }
 
-    // ==================== 9. OFFLINE STANDALONE HTML EXPORT (ZERO LITERAL CLOSING TAGS) ====================
-    function buildOfflineHTML(target) {
+    // ==================== 9. OFFLINE STANDALONE HTML EXPORT (WITH OPTIONAL BASE64 REAL PHOTOS) ====================
+    async function compressImageToBase64(url) {
+      try {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        const bmp = await createImageBitmap(blob);
+        const maxW = 240;
+        const scale = Math.min(1, maxW / bmp.width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bmp.width * scale);
+        canvas.height = Math.round(bmp.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.65);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function buildOfflineHTML(target, b64Map = {}) {
       const ag = getAgeProfile(target.age);
       const lv = LEVEL_META[target.level] || LEVEL_META.basic;
       const goalsTxt = (target.goals || []).map(g => ISSUE_LABELS[g] || g).join(' • ');
@@ -1872,6 +2358,7 @@
       const svgMap = {};
       ['jump','neck','squat','hang','stretch','core','pull','push'].forEach(k => svgMap[k] = getSvg(k));
       const svgJson = JSON.stringify(svgMap).replace(/</g, '\\u003c');
+      const b64Json = JSON.stringify(b64Map).replace(/</g, '\\u003c');
 
       const T_STYLE_C = '<' + '/style>';
       const T_SCRIPT_O = '<' + 'script>';
@@ -1894,8 +2381,10 @@
         '.bh{padding:9px 12px;font-size:12px;font-weight:800;background:#f1f5f9;border-bottom:1px solid #e2e8f0;}',
         '.ex{padding:10px 12px;border-bottom:1px solid #f1f5f9;display:flex;gap:10px;align-items:flex-start;}',
         '.ex.done{background:#f0fdf4;opacity:0.78;}',
-        '.med{width:76px;height:62px;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;flex-shrink:0;background:#f8fafc;}',
+        '.med{width:82px;height:66px;border-radius:10px;overflow:hidden;border:1px solid #e2e8f0;flex-shrink:0;background:#f8fafc;position:relative;}',
         '.med svg,.med img{width:100%;height:100%;object-fit:cover;display:block;}',
+        '.a2f{position:relative;width:100%;height:100%;}.a2f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}',
+        '.a2f .f2{opacity:0;animation:swp 2.2s steps(1,end) infinite;}@keyframes swp{0%,49.9%{opacity:0;}50%,100%{opacity:1;}}',
         '.chk{width:30px;height:30px;border-radius:9px;border:2px solid #cbd5e1;background:#fff;color:#059669;font-weight:800;cursor:pointer;flex-shrink:0;}',
         '.chk.on{background:#059669;border-color:#059669;color:#fff;}',
         '.tbar{position:fixed;bottom:0;left:0;right:0;background:#0f172a;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;z-index:30;}',
@@ -1906,14 +2395,15 @@
         '<div class="tbar"><div><div style="font-size:10px;color:#94a3b8;">⏱️ NGHỈ GIỮA HIỆP</div><div id="tm" style="font-size:18px;font-weight:800;color:#34d399;">00:00</div></div><div><button class="tbtn" onclick="goT(45)">45s</button><button class="tbtn" onclick="goT(60)">60s</button><button class="tbtn" onclick="goT(90)">90s</button><button class="tbtn" style="background:#e11d48;" onclick="stT()">Dừng</button></div></div>',
         `<script id="coachplan-embedded-data" data-coachplan-backup="true" type="application/json">${planJson}${T_SCRIPT_C}`,
         T_SCRIPT_O,
-        `const P=JSON.parse(document.getElementById('coachplan-embedded-data').textContent);const SV=${svgJson};`,
+        `const P=JSON.parse(document.getElementById('coachplan-embedded-data').textContent);const SV=${svgJson};const B64=${b64Json};`,
         `const BN={1:'BLOCK 1 — KHỞI ĐỘNG & GIẢI PHÓNG',2:'BLOCK 2 — CHỈNH TRỤC TƯ THẾ',3:'BLOCK 3 — BÙNG NỔ & CHIỀU CAO',4:'BLOCK 4 — KHÁNG LỰC & CÂN NẶNG',5:'BLOCK 5 — GIẢI NÉN & PHỤC HỒI'};`,
         `const SK='cp_off_'+(P.clientName||'p').replace(/\\s+/g,'_');let D={};try{D=JSON.parse(localStorage.getItem(SK)||'{}');}catch(e){}let ci=0,iv=null,rm=0;`,
+        `function getMed(it){const sv=SV[it.svgType]||SV.stretch;if(it.gifUrl)return '<img src="'+it.gifUrl+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'block\\';"/><div style="display:none;width:100%;height:100%">'+sv+'</div>';if(B64[it.id]&&B64[it.id].length){const f1=B64[it.id][0],f2=B64[it.id][1]||f1;return '<div class="a2f"><img src="'+f1+'"/><img class="f2" src="'+f2+'"/></div>';}if(it.fedbImages&&it.fedbImages.length){const f1=it.fedbImages[0],f2=it.fedbImages[1]||f1;return '<div class="a2f"><img src="'+f1+'" onerror="this.parentElement.style.display=\\'none\\';this.parentElement.nextElementSibling.style.display=\\'block\\';"/><img class="f2" src="'+f2+'" onerror="this.style.display=\\'none\\';"/></div><div style="display:none;width:100%;height:100%">'+sv+'</div>';}return sv;}`,
         `function ren(){document.getElementById('tabs').innerHTML=P.sessions.map((s,i)=>'<button class="tb '+(i===ci?'on':'')+'" onclick="ci='+i+';ren()">Buổi '+(i+1)+'</button>').join('');`,
         `const s=P.sessions[ci];let h='<div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:12px;"><div style="font-size:15px;font-weight:800;">'+s.title+'</div></div>';`,
         `[1,2,3,4,5].forEach(b=>{const a=s.blocks[b]||[];if(!a.length)return;h+='<div class="blk"><div class="bh">'+BN[b]+'</div>';`,
-        `a.forEach((it,i)=>{const k=ci+'_'+b+'_'+i,dn=!!D[k],sv=SV[it.svgType]||SV.stretch,md=it.gifUrl?'<img src="'+it.gifUrl+'" onerror="this.style.display=\\'none\\';this.nextElementSibling.style.display=\\'block\\';"/><div style="display:none;width:100%;height:100%">'+sv+'</div>':sv;`,
-        `h+='<div class="ex '+(dn?'done':'')+'"><div class="med">'+md+'</div><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;">'+(i+1)+'. '+it.name+'</div><div style="font-size:11px;color:#065f46;font-weight:700;margin:2px 0;">🎯 '+it.primaryMuscles+'</div><div style="margin:4px 0;"><span style="background:#0f172a;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;">'+it.sets+' × '+it.reps+' '+it.unit+'</span> <button style="background:#eff6ff;color:#1e40af;border:none;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;cursor:pointer;" onclick="goT('+(it.restSec||45)+')">⏱️ '+(it.restSec||45)+'s</button></div><div style="font-size:11px;color:#475569;">💡 '+(it.note||it.cue||'')+'</div></div><button class="chk '+(dn?'on':'')+'" onclick="tg(\\''+k+'\\')">'+(dn?'✓':'')+'</button></div>';});h+='</div>';});document.getElementById('area').innerHTML=h;}`,
+        `a.forEach((it,i)=>{const k=ci+'_'+b+'_'+i,dn=!!D[k];`,
+        `h+='<div class="ex '+(dn?'done':'')+'"><div class="med">'+getMed(it)+'</div><div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:800;">'+(i+1)+'. '+it.name+'</div><div style="font-size:11px;color:#065f46;font-weight:700;margin:2px 0;">🎯 '+it.primaryMuscles+'</div><div style="margin:4px 0;"><span style="background:#0f172a;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;">'+it.sets+' × '+it.reps+' '+it.unit+'</span> <button style="background:#eff6ff;color:#1e40af;border:none;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;cursor:pointer;" onclick="goT('+(it.restSec||45)+')">⏱️ '+(it.restSec||45)+'s</button></div><div style="font-size:11px;color:#475569;">💡 '+(it.note||it.cue||'')+'</div></div><button class="chk '+(dn?'on':'')+'" onclick="tg(\\''+k+'\\')">'+(dn?'✓':'')+'</button></div>';});h+='</div>';});document.getElementById('area').innerHTML=h;}`,
         `function tg(k){D[k]=!D[k];try{localStorage.setItem(SK,JSON.stringify(D));}catch(e){}ren();}`,
         `function goT(sec){stT();rm=sec;upT();iv=setInterval(()=>{rm--;upT();if(rm<=0)stT();},1000);}`,
         `function stT(){if(iv){clearInterval(iv);iv=null;}rm=0;upT();}`,
@@ -1925,10 +2415,47 @@
     }
 
     function downloadOfflineMobileHTML(targetPlan = null) {
-      const t = targetPlan || plan;
+      pendingOfflinePlan = targetPlan || plan;
+      document.getElementById('exp-progress-wrap').classList.add('hidden');
+      document.getElementById('btn-run-offline-exp').disabled = false;
+      openModal('offline-export-modal');
+    }
+
+    async function executeOfflineExport() {
+      const t = pendingOfflinePlan || plan;
+      const embedB64 = document.getElementById('exp-embed-b64').checked;
+      const b64Map = {};
+
+      if (embedB64) {
+        const uniqueEx = new Map();
+        (t.sessions || []).forEach(s => [1,2,3,4,5].forEach(b => (s.blocks[b] || []).forEach(it => {
+          if (it.fedbImages && it.fedbImages.length && !uniqueEx.has(it.id)) uniqueEx.set(it.id, it.fedbImages);
+        })));
+        const entries = Array.from(uniqueEx.entries());
+        if (entries.length) {
+          const wrap = document.getElementById('exp-progress-wrap');
+          const txt = document.getElementById('exp-progress-text');
+          const bar = document.getElementById('exp-progress-bar');
+          const btn = document.getElementById('btn-run-offline-exp');
+          wrap.classList.remove('hidden');
+          btn.disabled = true;
+
+          for (let i = 0; i < entries.length; i++) {
+            const [id, urls] = entries[i];
+            txt.textContent = `Đang nén ảnh thật vào file Offline (${i + 1}/${entries.length} bài)...`;
+            bar.style.width = Math.round(((i + 1) / entries.length) * 100) + '%';
+            const d1 = await compressImageToBase64(urls[0]);
+            const d2 = urls[1] ? await compressImageToBase64(urls[1]) : null;
+            if (d1) b64Map[id] = d2 ? [d1, d2] : [d1];
+          }
+          btn.disabled = false;
+        }
+      }
+
       const safeName = (t.clientName || 'HocVien').replace(/[^a-zA-Z0-9\u00C0-\u1EF9]+/g, '_').replace(/^_|_$/g, '');
-      dlFile(buildOfflineHTML(t), `GiaoAn_${safeName}.html`, 'text/html;charset=utf-8;');
-      toast(`Đã tải file Offline "GiaoAn_${safeName}.html"! Gửi qua Zalo mở ngay không cần mạng.`, '#4f46e5');
+      dlFile(buildOfflineHTML(t, b64Map), `GiaoAn_${safeName}.html`, 'text/html;charset=utf-8;');
+      closeModal('offline-export-modal');
+      toast(`Đã tải file Offline "GiaoAn_${safeName}.html" (${Object.keys(b64Map).length} bài nhúng ảnh thật)!`, '#4f46e5');
     }
 
     function importClientPlanFile(ev) {
@@ -2079,7 +2606,9 @@
       try {
         loadStorage();
         updateBadges();
+        updateFedbStatusUI();
         switchTab('builder');
+        syncFreeExerciseDB(false);
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
         }
