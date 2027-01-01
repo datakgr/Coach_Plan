@@ -5,8 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CoachPlan Pro v6 — Hệ Thống Giáo Án & Xuất File Offline ĐT</title>
   <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CoachPlan Pro" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Cpath d='M108 24L44 108h52l-12 60 64-84H96l12-60z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Cpath d='M108 24L44 108h52l-12 60 64-84H96l12-60z' fill='%23ffffff'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -82,9 +87,11 @@
               <p class="text-[11px] sm:text-xs text-slate-500">Chỉnh Tư Thế • Chiều Cao • Kháng Lực (Xuất File Giáo Án Offline Cho ĐT)</p>
             </div>
           </div>
-          <span class="lg:hidden text-[10px] px-2 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
-            ⚡ Instant Boot
-          </span>
+          <div class="lg:hidden flex items-center gap-1.5">
+            <button type="button" onclick="triggerInstallApp()" class="pwa-install-btn px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold shadow-sm flex items-center gap-1">
+              <span>📲</span><span>Cài App</span>
+            </button>
+          </div>
         </div>
 
         <!-- 4 Main Navigation Tabs -->
@@ -100,15 +107,15 @@
             <span>👥</span><span>Khách Hàng</span>
             <span id="badge-clients" class="px-1.5 py-0.5 text-[10px] rounded-full bg-white text-sky-700 font-bold border border-slate-200">0</span>
           </button>
-          <button onclick="switchTab('github')" id="nav-github" class="px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
-            <span>📲</span><span>GitHub & App ĐT</span>
+        <!-- Storage Indicator & Native WebAPK Install Button -->
+        <div class="hidden lg:flex items-center gap-2 shrink-0">
+          <div class="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Không chờ Server • Sẵn sàng Offline</span>
+          </div>
+          <button type="button" onclick="triggerInstallApp()" class="pwa-install-btn px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm transition flex items-center gap-1.5">
+            <span>📲</span><span>Cài App ĐT</span>
           </button>
-        </nav>
-
-        <!-- Storage Indicator -->
-        <div class="hidden lg:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold shrink-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span>Không chờ Server • Sẵn sàng Offline</span>
         </div>
       </div>
     </header>
@@ -179,6 +186,24 @@
                   <label class="block font-semibold text-slate-600 mb-1">Mục tiêu Reps</label>
                   <input id="cfg-min-reps" type="number" min="100" max="500" step="10" oninput="handleMinRepsInput(this.value)"
                     class="w-full px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-300 font-extrabold text-emerald-700 focus:outline-none focus:bg-white focus:border-emerald-500" />
+                </div>
+              </div>
+
+              <!-- Exercises Per Session Selector (Default: 7 exercises ~ 55-60 mins) -->
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="font-extrabold text-slate-800">Số bài tập / buổi *</label>
+                  <span id="cfg-duration-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+                    7 bài • ~55 phút (Chuẩn 1 tiếng)
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <div id="ex-count-presets" class="flex flex-wrap gap-1 flex-1"></div>
+                  <div class="flex items-center gap-1">
+                    <input id="cfg-ex-per-sess" type="number" min="4" max="14" value="7" oninput="handleExPerSessInput(this.value)"
+                      class="w-14 px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-center font-extrabold text-slate-900 focus:outline-none focus:border-emerald-500" />
+                    <span class="text-[11px] font-semibold text-slate-500">bài</span>
+                  </div>
                 </div>
               </div>
 
@@ -292,13 +317,9 @@
                   </button>
                   <button onclick="openSwapModal(4, null)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 font-bold text-xs transition">
                     ➕ Thêm bài từ Kho
-                  </button>
-                </div>
-              </div>
-
-              <!-- Live Rep Compliance Bar -->
+              <!-- Rep & Duration Compliance Bar -->
               <div id="rep-meter-card" class="rounded-xl p-3.5 border transition">
-                <div class="flex items-center justify-between gap-2 mb-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <div class="flex items-center gap-2.5">
                     <span id="rep-meter-icon" class="text-xl">✅</span>
                     <div>
@@ -306,9 +327,13 @@
                       <div id="rep-meter-detail" class="text-[11px] text-slate-500"></div>
                     </div>
                   </div>
-                  <div class="text-right">
-                    <span id="rep-meter-total" class="text-xl sm:text-2xl font-extrabold">0</span>
-                    <span class="text-xs font-semibold text-slate-500"> / <span id="rep-meter-target">200</span> reps</span>
+                  <div class="flex flex-wrap items-center gap-2 text-right">
+                    <span id="sess-count-pill" class="px-2.5 py-1 rounded-lg text-xs font-extrabold border">7/7 bài</span>
+                    <span id="sess-time-pill" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-sky-100 text-sky-900 border border-sky-200">⏱️ ~55 phút</span>
+                    <div>
+                      <span id="rep-meter-total" class="text-xl sm:text-2xl font-extrabold">0</span>
+                      <span class="text-xs font-semibold text-slate-500"> / <span id="rep-meter-target">200</span> reps</span>
+                    </div>
                   </div>
                 </div>
                 <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
@@ -709,6 +734,54 @@
     <div id="print-sheet" class="max-w-4xl mx-auto bg-white text-slate-900 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6"></div>
   </div>
 
+  <!-- Modal 5: Native App Install & Android Shortcut Permission Guide -->
+  <div id="install-guide-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xl shadow-sm">📲</div>
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Cài CoachPlan Pro thành App ĐT</h3>
+            <p class="text-xs text-slate-500">Đóng gói thành ứng dụng độc lập, mở không cần mạng</p>
+          </div>
+        </div>
+        <button onclick="closeModal('install-guide-modal')" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+
+      <div id="install-native-box" class="hidden p-3.5 rounded-xl bg-emerald-50 border border-emerald-300 space-y-2">
+        <div class="text-xs font-extrabold text-emerald-900">✅ Trình duyệt đã sẵn sàng đóng gói thành App (WebAPK)!</div>
+        <p class="text-xs text-emerald-800">Bấm nút bên dưới để cài đặt trực tiếp vào khay ứng dụng điện thoại (không chỉ là nối tắt web).</p>
+        <button type="button" onclick="confirmNativeInstall()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition">
+          🚀 Cài đặt ứng dụng ngay
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-700">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-slate-900">1. Trên Android (Chrome / Edge):</div>
+          <p class="text-slate-600">Bấm dấu <strong>3 chấm (⋮)</strong> góc trên bên phải → chọn <strong>"Cài đặt ứng dụng" (Install app)</strong> hoặc <strong>"Thêm vào màn hình chính"</strong>.</p>
+          <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1">
+            <strong>⚠️ Nếu điện thoại Xiaomi / Oppo / Vivo / Samsung không hiện icon:</strong> Vào <em>Cài đặt ĐT → Ứng dụng → Chrome → Quyền khác (Other permissions)</em> → Bật quyền <strong>"Phím tắt màn hình chính" (Home screen shortcuts)</strong> rồi bấm cài lại.
+          </p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+          <div class="font-extrabold text-slate-900">2. Trên iPhone / iPad (Safari):</div>
+          <p class="text-slate-600">Bấm nút <strong>Chia sẻ (⍐)</strong> ở thanh dưới cùng → kéo xuống chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 space-y-1">
+          <div class="font-extrabold text-indigo-900">3. Lưu ý để GitHub Pages bật cài đặt WebAPK:</div>
+          <p class="text-indigo-800">Đảm bảo bạn đã tải 2 tệp <code class="bg-white px-1 rounded font-mono">manifest.json</code> và <code class="bg-white px-1 rounded font-mono">sw.js</code> (ở tab <strong>GitHub & App ĐT</strong>) lên cùng thư mục gốc với <code class="bg-white px-1 rounded font-mono">index.html</code> trên GitHub.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeModal('install-guide-modal')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Đã hiểu</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Container -->
   <div id="toast-wrap" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm"></div>
 
@@ -1071,54 +1144,93 @@
       return total;
     }
 
-    function getPhaseMeta(sessIdx, totalSess, baseLevel, autoProgress) {
-      const p1 = Math.ceil(totalSess / 3);
-      const p2 = Math.ceil((totalSess * 2) / 3);
-      if (sessIdx < p1) {
-        const allowed = autoProgress && baseLevel !== 'basic'
-          ? ['basic', baseLevel]
-          : (baseLevel === 'advanced' ? ['intermediate', 'advanced'] : [baseLevel]);
-        return {
-          phaseNum: 1,
-          label: 'GĐ 1: Nền tảng & Kiểm soát trục',
-          badge: 'bg-sky-50 text-sky-800 border-sky-200',
-          allowedLevels: allowed,
-          targetLevelLabel: autoProgress ? 'Cơ bản → Trung cấp' : LEVEL_META[baseLevel].label,
-          note: 'Ưu tiên chuẩn hóa kỹ thuật, nhận thức cơ và tiếp đất êm.'
-        };
-      }
-      if (sessIdx < p2) {
-        const allowed = baseLevel === 'basic'
-          ? (autoProgress ? ['basic', 'intermediate'] : ['basic'])
-          : (baseLevel === 'intermediate' ? ['basic', 'intermediate'] : ['intermediate', 'advanced']);
-        return {
-          phaseNum: 2,
-          label: 'GĐ 2: Tăng tiến Tải & Tốc độ',
-          badge: 'bg-indigo-50 text-indigo-800 border-indigo-200',
-          allowedLevels: allowed,
-          targetLevelLabel: LEVEL_META[baseLevel].label,
-          note: 'Tăng biên độ chuyển động, tốc độ bật nhảy và độ ổn định trục.'
-        };
-      }
-      const allowed = autoProgress
-        ? (baseLevel === 'basic' ? ['basic', 'intermediate'] : ['intermediate', 'advanced'])
-        : (baseLevel === 'advanced' ? ['intermediate', 'advanced'] : [baseLevel]);
-      return {
-        phaseNum: 3,
-        label: 'GĐ 3: Hoàn thiện & Thử thách nâng cao',
-        badge: 'bg-purple-50 text-purple-800 border-purple-200',
-        allowedLevels: allowed,
-        targetLevelLabel: autoProgress && baseLevel !== 'basic' ? 'Trung cấp → Nâng cao' : LEVEL_META[baseLevel].label,
-        note: 'Mở khóa các biến thể đơn chân (unilateral), giữ đẳng trường sâu và hiệu suất tối đa.'
-      };
+    function countSessionExercises(sess) {
+      let count = 0;
+      [1, 2, 3, 4, 5].forEach(b => {
+        count += (sess.blocks[b] || []).length;
+      });
+      return count;
     }
 
-    function cloneInstance(ex, phaseNum, idx) {
+    function estimateSessionMinutes(exCount) {
+      // ~7.5-8 mins per exercise including warm-up, rest & transitions -> 7 exercises = ~55 mins
+      if (exCount <= 0) return 0;
+      return Math.round(exCount * 7.8);
+    }
+
+    function getDurationLabel(n) {
+      const mins = estimateSessionMinutes(n);
+      if (n === 7) return `7 bài • ~${mins} phút (Chuẩn 1 tiếng PT)`;
+      if (mins <= 62) return `${n} bài • ~${mins} phút (Vừa 1 tiếng)`;
+      return `${n} bài • ~${mins} phút (Buổi dài)`;
+    }
+
+    function computeSlotBudget(totalSlots, hasHeight, postureCount, hasResistance) {
+      const N = Math.max(4, Math.min(14, parseInt(totalSlots) || 7));
+      // Always reserve 1 warm-up (B1) and 1 cooldown/decompression (B5)
+      const b = { 1: 1, 2: 0, 3: 0, 4: 0, 5: 1 };
+      let rem = N - 2; // For N=7 -> 5 core working slots
+
+      const activePillars = (postureCount > 0 ? 1 : 0) + (hasHeight ? 1 : 0) + (hasResistance ? 1 : 0);
+
+      if (activePillars === 0) {
+        b[2] = 1;
+        b[4] = rem - 1;
+        return b;
+      }
+
+      if (postureCount > 0 && hasHeight && hasResistance) {
+        // All 3 pillars active: For N=7 (rem=5) -> B2: 2, B3: 1, B4: 2 (Total = 1+2+1+2+1 = 7)
+        b[3] = rem >= 6 ? 2 : 1;
+        rem -= b[3];
+        b[2] = Math.min(postureCount >= 2 ? 2 : 1, Math.ceil(rem / 2));
+        if (rem - b[2] < 1) b[2] = Math.max(1, rem - 1);
+        b[4] = Math.max(1, rem - b[2]);
+      } else if (postureCount > 0 && hasHeight && !hasResistance) {
+        // Posture + Height only: For N=7 (rem=5) -> B2: 2, B3: 2, B4: 1
+        b[4] = rem >= 4 ? 1 : 0;
+        rem -= b[4];
+        b[2] = Math.ceil(rem / 2);
+        b[3] = rem - b[2];
+      } else if (postureCount > 0 && !hasHeight && hasResistance) {
+        // Posture + Resistance only: For N=7 (rem=5) -> B2: 2, B4: 3
+        b[2] = Math.min(3, Math.max(1, Math.floor(rem * 0.45)));
+        b[4] = rem - b[2];
+      } else if (postureCount === 0 && hasHeight && hasResistance) {
+        // Height + Resistance (no posture issues): For N=7 (rem=5) -> B2: 1 (core stability), B3: 2, B4: 2
+        b[2] = rem >= 4 ? 1 : 0;
+        rem -= b[2];
+        b[3] = Math.floor(rem / 2);
+        b[4] = rem - b[3];
+      } else if (postureCount > 0) {
+        // Posture only: For N=7 (rem=5) -> B2: 3, B4: 2 (foundational support)
+        b[2] = Math.min(postureCount + 1, Math.ceil(rem * 0.65));
+        b[4] = rem - b[2];
+      } else if (hasHeight) {
+        // Height only: For N=7 (rem=5) -> B2: 1, B3: 3, B4: 1
+        b[2] = rem >= 4 ? 1 : 0;
+        rem -= b[2];
+        b[3] = Math.ceil(rem * 0.7);
+        b[4] = rem - b[3];
+      } else {
+        // Resistance / Weight loss only: For N=7 (rem=5) -> B2: 1 (core), B4: 4
+        b[2] = rem >= 4 ? 1 : 0;
+        b[4] = rem - b[2];
+      }
+      return b;
+    }
+
+    function getPhaseMeta(sessIdx, totalSess, baseLevel, autoProgress) {
+    function cloneInstance(ex, phaseNum, idx, targetExCount = 7) {
       const bonus = phaseNum === 1 ? 0 : (phaseNum === 2 ? 2 : 3);
+      // When session has <= 7 exercises, set 4 sets for main blocks so 7 exercises naturally reach >= 200 reps
+      const baseSets = (targetExCount <= 7 && [2, 3, 4].includes(ex.block))
+        ? Math.max(ex.defaultSets, 4)
+        : ex.defaultSets;
       return {
         ...ex,
         uid: `ex_${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${idx}`,
-        sets: ex.defaultSets,
+        sets: baseSets,
         reps: ex.unit === 'giây' ? ex.defaultReps + (phaseNum - 1) * 5 : ex.defaultReps + bonus,
         restSec: ex.restSec || 45
       };
@@ -1129,14 +1241,16 @@
       let total = calcSessionReps(sess);
       let guard = 0;
       const order = [4, 2, 3, 1, 5];
-      while (total < targetReps && guard < 50) {
+      // Strictly adjust sets/reps of existing exercises ONLY so total exercise count never exceeds user's limit
+      while (total < targetReps && guard < 60) {
         guard++;
         let updated = false;
         for (const b of order) {
           const list = (sess.blocks[b] || []).filter(x => x.unit !== 'giây');
           if (!list.length) continue;
           const item = list[guard % list.length];
-          if (item.reps < cap) { item.reps += 2; updated = true; break; }
+          if (item.sets < 4) { item.sets += 1; updated = true; break; }
+          else if (item.reps < cap) { item.reps += 2; updated = true; break; }
           else if (item.sets < 5) { item.sets += 1; updated = true; break; }
         }
         if (!updated) break;
@@ -1148,18 +1262,29 @@
       const ag = getAgeProfile(cfg.age).id;
       const safePool = exercisesDB.filter(e => (e.ageGroups || []).includes(ag));
       const count = parseInt(cfg.sessionCount) || 12;
+      const targetExCount = Math.max(4, Math.min(14, parseInt(cfg.exercisesPerSession) || 7));
       const targetReps = parseInt(cfg.minReps) || 200;
       const goals = cfg.goals || [];
       const postureGoals = goals.filter(g => ['co_rua', 'gu_lung', 'vong_lung', 'chum_goi', 'chan_bet'].includes(g));
       const hasHeight = goals.includes('chieu_cao');
       const hasResistance = goals.includes('giam_can');
+      const budget = computeSlotBudget(targetExCount, hasHeight, postureGoals.length, hasResistance);
 
-      const pickExercises = (pool, allowedLevels, maxCount, offset) => {
+      const pickExercises = (pool, allowedLevels, maxCount, offset, usedIds) => {
+        if (maxCount <= 0 || !pool.length) return [];
         const levelMatched = pool.filter(e => allowedLevels.includes(e.level));
         const source = levelMatched.length ? levelMatched : pool;
         const rank = { advanced: 3, intermediate: 2, basic: 1 };
         const sorted = [...source].sort((a, b) => (rank[b.level] || 1) - (rank[a.level] || 1));
         const picked = [];
+        for (let k = 0; k < sorted.length && picked.length < maxCount; k++) {
+          const item = sorted[(offset + k) % sorted.length];
+          if (!usedIds.has(item.id)) {
+            picked.push(item);
+            usedIds.add(item.id);
+          }
+        }
+        // Fallback if pool is smaller than maxCount after avoiding duplicates
         for (let k = 0; k < sorted.length && picked.length < maxCount; k++) {
           const item = sorted[(offset + k) % sorted.length];
           if (!picked.some(x => x.id === item.id)) picked.push(item);
@@ -1172,54 +1297,78 @@
         const phase = getPhaseMeta(i, count, cfg.level, cfg.autoProgress);
         const isSplitA = i % 2 === 0;
         const blocks = { 1: [], 2: [], 3: [], 4: [], 5: [] };
+        const usedIds = new Set();
 
-        // BLOCK 1: Mobility & Release
+        // BLOCK 1: Mobility & Release (exact budget[1] slots)
         if (postureGoals.length) {
-          postureGoals.forEach(iss => {
-            const p1 = safePool.filter(e => e.block === 1 && e.issues.includes(iss));
-            pickExercises(p1, phase.allowedLevels, 1, i).forEach(e => blocks[1].push(cloneInstance(e, phase.phaseNum, i)));
-          });
+          const rotIss = postureGoals[i % postureGoals.length];
+          const p1 = safePool.filter(e => e.block === 1 && e.issues.includes(rotIss));
+          const fallback1 = safePool.filter(e => e.block === 1 && e.issues.some(iss => postureGoals.includes(iss)));
+          pickExercises(p1.length ? p1 : fallback1, phase.allowedLevels, budget[1], i, usedIds)
+            .forEach(e => blocks[1].push(cloneInstance(e, phase.phaseNum, i, targetExCount)));
         } else {
           const gen1 = safePool.filter(e => e.block === 1);
-          pickExercises(gen1, phase.allowedLevels, 2, i).forEach(e => blocks[1].push(cloneInstance(e, phase.phaseNum, i)));
+          pickExercises(gen1, phase.allowedLevels, budget[1], i, usedIds)
+            .forEach(e => blocks[1].push(cloneInstance(e, phase.phaseNum, i, targetExCount)));
         }
 
-        // BLOCK 2: Posture Activation (Strictly selected posture issues only!)
-        if (postureGoals.length) {
-          const perIssue = postureGoals.length === 1 ? 3 : (postureGoals.length === 2 ? 2 : 1);
-          postureGoals.forEach(iss => {
-            const p2 = safePool.filter(e => e.block === 2 && e.issues.includes(iss));
-            pickExercises(p2, phase.allowedLevels, perIssue, i).forEach(e => blocks[2].push(cloneInstance(e, phase.phaseNum, i)));
-          });
-        } else {
-          const neutral2 = safePool.filter(e => e.block === 2 && ['vl_b02', 'vl_b04', 'cg_b01', 'vl_i02'].includes(e.id));
-          pickExercises(neutral2, phase.allowedLevels, 2, i).forEach(e => blocks[2].push(cloneInstance(e, phase.phaseNum, i)));
+        // BLOCK 2: Posture Activation (exact budget[2] slots, rotating cleanly across multiple posture issues)
+        if (budget[2] > 0) {
+          if (postureGoals.length) {
+            for (let slot = 0; slot < budget[2]; slot++) {
+              const targetIss = postureGoals[(i + slot) % postureGoals.length];
+              const p2 = safePool.filter(e => e.block === 2 && e.issues.includes(targetIss));
+              pickExercises(p2, phase.allowedLevels, 1, i + slot, usedIds)
+                .forEach(e => blocks[2].push(cloneInstance(e, phase.phaseNum, slot, targetExCount)));
+            }
+          } else {
+            const neutral2 = safePool.filter(e => e.block === 2 && ['vl_b02', 'vl_b04', 'cg_b01', 'vl_i02', 'vl_i01'].includes(e.id));
+            pickExercises(neutral2, phase.allowedLevels, budget[2], i, usedIds)
+              .forEach(e => blocks[2].push(cloneInstance(e, phase.phaseNum, i, targetExCount)));
+          }
         }
 
-        // BLOCK 3: Explosive & Height (Only if Height is checked)
-        if (hasHeight) {
+        // BLOCK 3: Explosive & Height (exact budget[3] slots)
+        if (budget[3] > 0 && hasHeight) {
           const hPool = safePool.filter(e => e.block === 3 && e.issues.includes('chieu_cao'));
-          pickExercises(hPool, phase.allowedLevels, 3, i * 2).forEach(e => blocks[3].push(cloneInstance(e, phase.phaseNum, i)));
+          pickExercises(hPool, phase.allowedLevels, budget[3], i * 2, usedIds)
+            .forEach(e => blocks[3].push(cloneInstance(e, phase.phaseNum, i, targetExCount)));
         }
 
-        // BLOCK 4: Resistance & Weight Control
-        if (hasResistance) {
+        // BLOCK 4: Resistance & Weight Control (exact budget[4] slots)
+        if (budget[4] > 0) {
           const rPool = safePool.filter(e => e.block === 4 && e.issues.includes('giam_can'));
-          pickExercises(rPool, phase.allowedLevels, 4, i * 2).forEach(e => blocks[4].push(cloneInstance(e, phase.phaseNum, i)));
-        } else {
-          const lightR = safePool.filter(e => e.block === 4 && e.issues.includes('giam_can'));
-          pickExercises(lightR, ['basic', 'intermediate'], 2, i).forEach(e => blocks[4].push(cloneInstance(e, phase.phaseNum, i)));
+          const levelsToUse = hasResistance ? phase.allowedLevels : ['basic', 'intermediate'];
+          pickExercises(rPool, levelsToUse, budget[4], i * 2, usedIds)
+            .forEach(e => blocks[4].push(cloneInstance(e, phase.phaseNum, i, targetExCount)));
         }
 
-        // BLOCK 5: Decompression & Cooldown
-        const dPool = safePool.filter(e => e.block === 5);
-        pickExercises(dPool, phase.allowedLevels, hasHeight ? 2 : 1, i).forEach(e => blocks[5].push(cloneInstance(e, phase.phaseNum, i)));
+        // BLOCK 5: Decompression & Cooldown (exact budget[5] slots)
+        if (budget[5] > 0) {
+          const dPool = safePool.filter(e => e.block === 5);
+          pickExercises(dPool, phase.allowedLevels, budget[5], i, usedIds)
+            .forEach(e => blocks[5].push(cloneInstance(e, phase.phaseNum, i, targetExCount)));
+        }
+
+        // Guarantee exact targetExCount if any pool lacked exercises
+        let currentTotal = countSessionExercises({ blocks });
+        if (currentTotal < targetExCount) {
+          const fillPool = safePool.filter(e => [4, 2, 3].includes(e.block) && !usedIds.has(e.id));
+          pickExercises(fillPool, phase.allowedLevels, targetExCount - currentTotal, i, usedIds)
+            .forEach(e => blocks[e.block].push(cloneInstance(e, phase.phaseNum, i, targetExCount)));
+        }
 
         const splitTag = isSplitA ? 'Buổi A' : 'Buổi B';
+        const activePostureToday = postureGoals.length
+          ? (postureGoals.length > budget[2]
+              ? [postureGoals[i % postureGoals.length], postureGoals[(i + 1) % postureGoals.length]].filter((v, idx, arr) => arr.indexOf(v) === idx)
+              : postureGoals)
+          : [];
+
         const focusSummary = [
-          postureGoals.length ? `Chỉnh ${postureGoals.map(g => ISSUE_LABELS[g]).join(' + ')}` : null,
-          hasHeight ? 'Bật nhảy Chiều cao' : null,
-          hasResistance ? 'Kháng lực & Đốt mỡ' : null
+          activePostureToday.length ? `Chỉnh ${activePostureToday.map(g => ISSUE_LABELS[g]).join(' + ')}` : null,
+          hasHeight ? 'Chiều cao' : null,
+          hasResistance ? 'Kháng lực' : null
         ].filter(Boolean).join(' • ') || 'Tập luyện toàn diện';
 
         const sess = {
@@ -1238,26 +1387,26 @@
         minh15: {
           clientId: null,
           clientName: 'Bé Minh (15 tuổi)',
-          age: 15, sessionCount: 12, minReps: 200,
+          age: 15, sessionCount: 12, exercisesPerSession: 7, minReps: 200,
           level: 'intermediate', autoProgress: true,
           goals: ['chieu_cao', 'vong_lung', 'giam_can'],
-          notes: '15 tuổi: khắc phục võng lưng + bật nhảy phát triển chiều cao + kiểm soát cân nặng.'
+          notes: '15 tuổi: 7 bài/buổi (~55 phút) — khắc phục võng lưng + bật nhảy phát triển chiều cao + kiểm soát cân nặng.'
         },
         an10: {
           clientId: null,
           clientName: 'Bé An (10 tuổi - Kids)',
-          age: 10, sessionCount: 10, minReps: 200,
+          age: 10, sessionCount: 10, exercisesPerSession: 7, minReps: 200,
           level: 'basic', autoProgress: true,
           goals: ['chieu_cao', 'chum_goi', 'chan_bet'],
-          notes: 'Kids 10 tuổi: 100% Bodyweight nhẹ an toàn sụn tăng trưởng, chỉnh chân bẹt & chụm gối.'
+          notes: 'Kids 10 tuổi: 7 bài/buổi (~55 phút) — 100% Bodyweight nhẹ an toàn sụn tăng trưởng, xoay vòng chỉnh chân bẹt & chụm gối.'
         },
         tuan29: {
           clientId: null,
           clientName: 'Anh Tuấn (29 tuổi)',
-          age: 29, sessionCount: 12, minReps: 220,
+          age: 29, sessionCount: 12, exercisesPerSession: 7, minReps: 220,
           level: 'advanced', autoProgress: true,
           goals: ['gu_lung', 'giam_can'],
-          notes: 'Không tập chiều cao: tập trung mở lưng trên chữa gù + kháng lực nâng cao đốt mỡ.'
+          notes: '7 bài/buổi (~55 phút): tập trung mở lưng trên chữa gù + kháng lực nâng cao đốt mỡ.'
         }
       };
       const base = presets[type] || presets.minh15;
@@ -1569,12 +1718,27 @@
     }
 
     function renderBuilder() {
+      const exTarget = Math.max(4, Math.min(14, parseInt(plan.exercisesPerSession) || 7));
+      plan.exercisesPerSession = exTarget;
+
       document.getElementById('cfg-name').value = plan.clientName || '';
       document.getElementById('cfg-age').value = plan.age || 15;
       document.getElementById('cfg-sessions').value = plan.sessionCount || 12;
       document.getElementById('cfg-min-reps').value = plan.minReps || 200;
+      document.getElementById('cfg-ex-per-sess').value = exTarget;
+      document.getElementById('cfg-duration-badge').textContent = getDurationLabel(exTarget);
       document.getElementById('cfg-progression').checked = !!plan.autoProgress;
       document.getElementById('cfg-notes').value = plan.notes || '';
+
+      // Quick preset buttons for Exercises per session (5, 6, 7 default, 8, 9, 10)
+      document.getElementById('ex-count-presets').innerHTML = [5, 6, 7, 8, 9, 10].map(n => {
+        const isSel = exTarget === n;
+        return `<button type="button" onclick="setExercisesPerSession(${n})" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold border transition ${
+          isSel
+            ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+            : 'bg-white border-slate-300 text-slate-700 hover:border-emerald-500'
+        }">${n}${n === 7 ? '★' : ''}</button>`;
+      }).join('');
 
       const targetReps = parseInt(plan.minReps) || 200;
       document.getElementById('btn-target-reps-lbl').textContent = targetReps;
@@ -1627,11 +1791,12 @@
         </button>`;
 
       // Right Workspace Header & Session Tabs
-      document.getElementById('workspace-plan-title').textContent = `${plan.clientName || 'Giáo án mới'} (${plan.sessionCount} buổi)`;
+      document.getElementById('workspace-plan-title').textContent = `${plan.clientName || 'Giáo án mới'} (${plan.sessionCount} buổi • ${exTarget} bài/buổi)`;
       if (activeSessIdx >= plan.sessions.length) activeSessIdx = 0;
 
       document.getElementById('session-tabs-grid').innerHTML = plan.sessions.map((s, idx) => {
         const reps = calcSessionReps(s);
+        const exCnt = countSessionExercises(s);
         const ok = reps >= targetReps;
         const active = idx === activeSessIdx;
         const phase = getPhaseMeta(idx, plan.sessionCount, plan.level, plan.autoProgress);
@@ -1640,10 +1805,10 @@
           active ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500/40' : 'bg-slate-50 border-slate-200 hover:border-slate-300'
         }">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold ${active ? 'text-emerald-900' : 'text-slate-800'}">Buổi ${idx + 1}</span>
-            <span class="w-2 h-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+            <span class="text-xs font-extrabold ${active ? 'text-emerald-900' : 'text-slate-800'}">B${idx + 1}</span>
+            <span class="text-[10px] font-bold text-slate-500">${exCnt} bài</span>
           </div>
-          <div class="text-[11px] font-bold mt-0.5 ${ok ? 'text-emerald-700' : 'text-amber-700'}">${reps} reps</div>
+          <div class="text-[11px] font-bold mt-0.5 ${ok ? 'text-emerald-700' : 'text-amber-700'}">${reps} rep</div>
         </button>`;
       }).join('');
 
@@ -1654,6 +1819,9 @@
       const sess = plan.sessions[activeSessIdx];
       if (!sess) return;
       const targetReps = parseInt(plan.minReps) || 200;
+      const targetExCount = Math.max(4, Math.min(14, parseInt(plan.exercisesPerSession) || 7));
+      const actualExCount = countSessionExercises(sess);
+      const estMins = estimateSessionMinutes(actualExCount);
       const phase = getPhaseMeta(activeSessIdx, plan.sessionCount, plan.level, plan.autoProgress);
       const lvMeta = LEVEL_META[plan.level];
 
@@ -1668,6 +1836,15 @@
       document.getElementById('sess-title-input').value = sess.title;
       document.getElementById('sess-phase-note').textContent = phase.note;
 
+      // Update Exercise Count & Estimated Duration Pills
+      const countPill = document.getElementById('sess-count-pill');
+      const countExact = actualExCount === targetExCount;
+      countPill.className = `px-2.5 py-1 rounded-lg text-xs font-extrabold border ${
+        countExact ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-amber-100 text-amber-900 border-amber-300'
+      }`;
+      countPill.textContent = `📋 ${actualExCount}/${targetExCount} bài`;
+      document.getElementById('sess-time-pill').textContent = `⏱️ ~${estMins} phút`;
+
       // Rep compliance bar
       const totalReps = calcSessionReps(sess);
       const ok = totalReps >= targetReps;
@@ -1677,10 +1854,10 @@
       card.className = `rounded-xl p-3.5 border transition ${ok ? 'bg-emerald-50 border-emerald-300' : 'bg-amber-50 border-amber-300'}`;
       document.getElementById('rep-meter-icon').textContent = ok ? '✅' : '⚠️';
       document.getElementById('rep-meter-status').textContent = ok
-        ? `Đạt chuẩn ≥ ${targetReps} reps (${totalReps} reps)`
+        ? `Đạt chuẩn ≥ ${targetReps} reps (${totalReps} reps trong ${actualExCount} bài)`
         : `Còn thiếu ${targetReps - totalReps} reps để đạt mốc ${targetReps} reps/buổi!`;
       document.getElementById('rep-meter-status').className = `text-xs sm:text-sm font-extrabold ${ok ? 'text-emerald-900' : 'text-amber-900'}`;
-      document.getElementById('rep-meter-detail').textContent = 'Quy đổi chuẩn: Sets × Reps (các bài giữ tĩnh tính 2 giây = 1 rep).';
+      document.getElementById('rep-meter-detail').textContent = `Gói gọn ${actualExCount} bài (~${estMins} phút tập thực tế) • Công thức: Sets × Reps.`;
       document.getElementById('rep-meter-total').textContent = totalReps;
       document.getElementById('rep-meter-total').className = `text-xl sm:text-2xl font-extrabold ${ok ? 'text-emerald-700' : 'text-amber-700'}`;
 
@@ -1777,10 +1954,26 @@
       plan = createPreset(type);
       activeSessIdx = 0;
       renderBuilder();
-      showToast(`Đã nạp hồ sơ mẫu "${plan.clientName}"!`, 'emerald');
+      showToast(`Đã nạp hồ sơ mẫu "${plan.clientName}" (${plan.exercisesPerSession} bài/buổi)!`, 'emerald');
     }
     function handleAgeInput(val) { plan.age = parseInt(val) || 15; renderBuilder(); }
     function handleMinRepsInput(val) { plan.minReps = parseInt(val) || 200; renderBuilder(); }
+    function setExercisesPerSession(n) {
+      const clamped = Math.max(4, Math.min(14, parseInt(n) || 7));
+      plan.exercisesPerSession = clamped;
+      if (plan.goals.length) {
+        plan.sessions = buildProgramSessions(plan);
+      }
+      renderBuilder();
+      showToast(`Đã cập nhật giáo án thành ${clamped} bài/buổi (~${estimateSessionMinutes(clamped)} phút)!`, 'emerald');
+    }
+    function handleExPerSessInput(val) {
+      const n = parseInt(val);
+      if (!n || n < 4 || n > 14) return;
+      plan.exercisesPerSession = n;
+      document.getElementById('cfg-duration-badge').textContent = getDurationLabel(n);
+      renderBuilder();
+    }
     function setPlanLevel(lv) { plan.level = lv; renderBuilder(); }
     function toggleGoal(g) {
       const idx = plan.goals.indexOf(g);
@@ -1802,7 +1995,8 @@
       plan.sessions = buildProgramSessions(plan);
       activeSessIdx = 0;
       renderBuilder();
-      showToast(`Đã tạo giáo án ${plan.sessionCount} buổi khoa học (${LEVEL_META[plan.level].label})!`, 'emerald');
+      const n = plan.exercisesPerSession || 7;
+      showToast(`Đã tạo giáo án ${plan.sessionCount} buổi • ${n} bài/buổi (~${estimateSessionMinutes(n)} phút)!`, 'emerald');
     }
     function selectSessTab(idx) { activeSessIdx = idx; renderBuilder(); }
     function editExField(b, idx, key, val) { plan.sessions[activeSessIdx].blocks[b][idx][key] = val; renderBuilder(); }
@@ -2377,24 +2571,52 @@ self.addEventListener('fetch', (event) => {
     }
 
     // ==================== 13. PWA REGISTRATION & UTILITIES ====================
-    function registerOfflinePWA() {
-      try {
-        const manifestObj = {
-          name: 'CoachPlan Pro v6',
-          short_name: 'CoachPlan',
-          start_url: './index.html',
-          display: 'standalone',
-          background_color: '#f8fafc',
-          theme_color: '#059669'
-        };
-        const link = document.createElement('link');
-        link.rel = 'manifest';
-        link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifestObj));
-        document.head.appendChild(link);
-      } catch {}
+    let deferredInstallPrompt = null;
 
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.querySelectorAll('.pwa-install-btn').forEach(btn => {
+        btn.classList.add('ring-2', 'ring-emerald-300', 'animate-pulse');
+      });
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      document.querySelectorAll('.pwa-install-btn').forEach(btn => btn.classList.add('hidden'));
+      closeModal('install-guide-modal');
+      showToast('🎉 Đã cài đặt CoachPlan Pro thành App độc lập trên điện thoại!', 'emerald');
+    });
+
+    function triggerInstallApp() {
+      const nativeBox = document.getElementById('install-native-box');
+      if (deferredInstallPrompt) {
+        if (nativeBox) nativeBox.classList.remove('hidden');
+        confirmNativeInstall();
+      } else {
+        if (nativeBox) nativeBox.classList.add('hidden');
+        openModal('install-guide-modal');
+      }
+    }
+
+    async function confirmNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        deferredInstallPrompt = null;
+        closeModal('install-guide-modal');
+      } else {
+        openModal('install-guide-modal');
+      }
+    }
+
+    function registerOfflinePWA() {
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        document.querySelectorAll('.pwa-install-btn').forEach(btn => btn.classList.add('hidden'));
       }
     }
 
